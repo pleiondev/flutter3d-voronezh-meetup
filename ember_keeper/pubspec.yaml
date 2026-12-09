@@ -40,6 +40,9 @@ dependencies:
   flame: ^1.38.2
   flame_flutter3d: ^1.0.0-rc.4
   flutter3d: ^1.0.0-rc.4
+  # Материал воды и дна: LiquidLook и SeabedLook.
+  flutter3d_effects: ^1.0.0-rc.4
+  flutter3d_game: ^1.0.0-rc.4
 
 dev_dependencies:
   flutter_test:
@@ -51,6 +54,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flame_test: ^2.3.1
+  flutter3d_cpu: ^1.0.0-rc.4
   flutter3d_build: ^1.0.0-rc.4
 
 # For information on the generic Dart part of this file, see the
@@ -64,6 +69,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
+    - assets/models/
     - flutter3d_generated/
     - flutter3d_generated/shaders/
 
