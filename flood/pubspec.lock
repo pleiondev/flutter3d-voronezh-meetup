@@ -247,7 +247,7 @@ packages:
     source: hosted
     version: "1.0.0-rc.4"
   flutter3d_game_kit:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: flutter3d_game_kit
       sha256: "0a33f1c2cc53471a1b476ee7ff19044aea5f29d907a8bfc1764f3cc40c053c97"
@@ -335,7 +335,7 @@ packages:
     source: hosted
     version: "1.0.0-rc.4"
   flutter3d_particles:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: flutter3d_particles
       sha256: "6b43988a1782d3649cea832419a9e9b23b8306ecacd7b985269724b47bbe89db"
@@ -371,6 +371,14 @@ packages:
     description:
       name: flutter3d_pointer_lock
       sha256: e9861c55dad2aec5483382c795998090c5f8cb5197c08d8199ecd13733d9f568
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0-rc.4"
+  flutter3d_post:
+    dependency: "direct main"
+    description:
+      name: flutter3d_post
+      sha256: e3a8359ad1ef5b7745d6dd1aa149a27c093445a278af7075c3b261415390bb2c
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0-rc.4"
