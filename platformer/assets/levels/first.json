@@ -1,0 +1,219 @@
+{
+  "format": "f3d.level",
+  "version": 5,
+  "requires": [],
+  "generator": "flutter3d",
+  "name": "platformer start",
+  "editor": {
+    "template": "platformer"
+  },
+  "fogColor": [
+    0.06,
+    0.07,
+    0.1
+  ],
+  "fogDensity": 0,
+  "materials": {
+    "floor": {
+      "baseColor": [
+        0.35,
+        0.45,
+        0.32,
+        1
+      ],
+      "roughness": 0.9
+    },
+    "wall": {
+      "baseColor": [
+        0.52,
+        0.44,
+        0.36,
+        1
+      ],
+      "roughness": 0.85
+    },
+    "ceiling": {
+      "baseColor": [
+        0.3,
+        0.34,
+        0.42,
+        1
+      ],
+      "roughness": 0.9
+    }
+  },
+  "brushes": [
+    {
+      "at": [
+        0,
+        -0.5,
+        0
+      ],
+      "size": [
+        16,
+        1,
+        16
+      ],
+      "material": "floor",
+      "id": "f001"
+    },
+    {
+      "at": [
+        0,
+        4.5,
+        0
+      ],
+      "size": [
+        16,
+        1,
+        16
+      ],
+      "material": "ceiling",
+      "id": "f002"
+    },
+    {
+      "at": [
+        0,
+        2,
+        -8.5
+      ],
+      "size": [
+        16,
+        4,
+        1
+      ],
+      "material": "wall",
+      "id": "f003"
+    },
+    {
+      "at": [
+        0,
+        2,
+        8.5
+      ],
+      "size": [
+        16,
+        4,
+        1
+      ],
+      "material": "wall",
+      "id": "f004"
+    },
+    {
+      "at": [
+        -8.5,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        4,
+        18
+      ],
+      "material": "wall",
+      "id": "f005"
+    },
+    {
+      "at": [
+        8.5,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        4,
+        18
+      ],
+      "material": "wall",
+      "id": "f006"
+    }
+  ],
+  "lights": [
+    {
+      "type": "point",
+      "at": [
+        0,
+        3.2,
+        0
+      ],
+      "color": [
+        1,
+        0.92,
+        0.78
+      ],
+      "intensity": 52115.252202,
+      "range": 16,
+      "id": "f007"
+    }
+  ],
+  "entities": [
+    {
+      "type": "player_spawn",
+      "at": [
+        0,
+        0,
+        5
+      ],
+      "yaw": 0,
+      "id": "f008"
+    },
+    {
+      "type": "lamp",
+      "at": [
+        -6,
+        0.8,
+        -6
+      ],
+      "yaw": 0,
+      "props": {
+        "size": [
+          0.4,
+          1.6,
+          0.4
+        ]
+      },
+      "id": "f009"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        2,
+        0.8,
+        0
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "f00a"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        3.5,
+        0.8,
+        0
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "f00b"
+    },
+    {
+      "type": "exit",
+      "at": [
+        0,
+        1.5,
+        -6
+      ],
+      "yaw": 0,
+      "props": {
+        "size": [
+          5,
+          3,
+          5
+        ]
+      },
+      "id": "f00c"
+    }
+  ]
+}
