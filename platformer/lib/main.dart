@@ -7,6 +7,7 @@ import 'package:flutter3d_app/flutter3d_app.dart' show Flutter3dAppLocalizations
 import 'package:flutter3d_game_ui/theme.dart';
 
 import 'controls.dart';
+import 'crowd.dart';
 import 'game.dart';
 
 void main() => runApp(const PlatformerApp());
@@ -34,7 +35,12 @@ class PlatformerApp extends StatelessWidget {
       onPlay: (BuildContext context, Player player) => Navigator.of(context)
           .push(
             MaterialPageRoute<void>(
-              builder: (_) => RestartableGame(player: player),
+              builder: (_) => RestartableGame(
+                player: player,
+                crowd: player.room == null
+                    ? null
+                    : Crowd(player: player, host: isHost()),
+              ),
             ),
           ),
     ),

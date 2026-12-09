@@ -12,10 +12,12 @@ import 'package:flutter3d_sim/flutter3d_sim.dart';
 
 import 'camera.dart';
 import 'controls.dart';
+import 'crowd.dart';
 import 'frog.dart';
 import 'juice.dart';
 import 'looks.dart';
 import 'props.dart';
+import 'protocol.dart';
 import 'scenery.dart';
 
 /// The level this project opens with.
@@ -87,11 +89,14 @@ Future<RunStatus<StagedLevel>> openLevel(
 /// [GameScreen], started again from nothing whenever it asks: a new key is a
 /// new state, so the level, the runner, the coins and the clock are all new.
 class RestartableGame extends StatefulWidget {
-  /// The game [player] plays, restartable.
-  const RestartableGame({super.key, required this.player});
+  /// The game [player] plays, restartable, in [crowd]'s room when given.
+  const RestartableGame({super.key, required this.player, this.crowd});
 
   /// Who plays.
   final Player player;
+
+  /// The room, when the player is in one.
+  final Crowd? crowd;
 
   @override
   State<RestartableGame> createState() => _RestartableGameState();
@@ -99,19 +104,69 @@ class RestartableGame extends StatefulWidget {
 
 class _RestartableGameState extends State<RestartableGame> {
   int _round = 0;
+  int? _startsAt;
+  bool _watching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.crowd
+      ?..onStart = _onStart
+      ..open();
+  }
+
+  /// The host started a round: everybody to the start, with a countdown to
+  /// the same moment; a latecomer watches this one.
+  void _onStart(Start start) {
+    final at = widget.crowd!.clock.toLocal(start.at);
+    setState(() {
+      _startsAt = at;
+      _watching = DateTime.now().millisecondsSinceEpoch - at > 1000;
+      _round++;
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.crowd?.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => GameScreen(
     key: ValueKey<int>(_round),
     player: widget.player,
-    onRestart: () => setState(() => _round++),
+    crowd: widget.crowd,
+    startsAt: _startsAt,
+    watching: _watching,
+    onRestart: () => setState(() {
+      _round++;
+      _startsAt = null;
+      _watching = false;
+    }),
   );
 }
 
 /// The game's one screen.
 class GameScreen extends StatefulWidget {
   /// The screen for [player]; it loads [levelAsset] itself.
-  const GameScreen({super.key, required this.player, this.onRestart});
+  const GameScreen({
+    super.key,
+    required this.player,
+    this.onRestart,
+    this.crowd,
+    this.startsAt,
+    this.watching = false,
+  });
+
+  /// The room, or null alone.
+  final Crowd? crowd;
+
+  /// When the round starts by this clock; null starts at once.
+  final int? startsAt;
+
+  /// Whether this round is only watched: it was under way on arrival.
+  final bool watching;
 
   /// Who plays.
   final Player player;
@@ -153,6 +208,13 @@ class _GameScreenState extends State<GameScreen> {
 
   /// Whether the touch controls are up: a phone, or a finger seen.
   late bool _touch = touchFirst();
+
+  CrowdAvatars? _avatars;
+  Size _view = Size.zero;
+  List<({String name, Offset at})> _labels = const <({String name, Offset at})>[];
+  final ValueNotifier<int> _labelsMoved = ValueNotifier<int>(0);
+  bool _started = false;
+  bool _reported = false;
 
   StagedLevel? _level;
   FollowCamera? _follow;
@@ -204,7 +266,16 @@ class _GameScreenState extends State<GameScreen> {
       _level = level;
 
       engine.scene = level.loaded.scene;
-      _platformer.simulation = level.run.sim;
+      // In a room the run waits for the host's start; a latecomer watches.
+      if (widget.startsAt == null) _platformer.simulation = level.run.sim;
+      if (widget.crowd case final Crowd crowd) {
+        _avatars = CrowdAvatars(
+          crowd,
+          level.loaded.scene,
+          engine.device,
+          runner.body.halfExtents * 2.0,
+        );
+      }
       engine.loop
         ..onStepEnd((_) => _drawnAt.push(runner.body.position))
         // The camera owns "forward", and the simulation takes it as a number.
@@ -220,7 +291,8 @@ class _GameScreenState extends State<GameScreen> {
           (LoopContext frame) => _juice.frame(frame.dt, _follow),
         )
         ..addSystem('parkour.scene', LoopPhase.render, _frameScene)
-        ..addSystem('parkour.hud', LoopPhase.ui, _frameHud);
+        ..addSystem('parkour.hud', LoopPhase.ui, _frameHud)
+        ..addSystem('parkour.crowd', LoopPhase.ui, _frameCrowd);
     }
     _status.value = status;
   }
@@ -284,6 +356,54 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  /// Once a frame in a room: the start when it comes, where this player is,
+  /// the result once, and the others drawn where they are.
+  void _frameCrowd(LoopContext _) {
+    final level = _level;
+    final crowd = widget.crowd;
+    if (level == null || crowd == null) return;
+    final run = level.run;
+    final startsAt = widget.startsAt;
+    if (startsAt != null &&
+        !_started &&
+        !widget.watching &&
+        DateTime.now().millisecondsSinceEpoch >= startsAt) {
+      _started = true;
+      _platformer.simulation = run.sim;
+    }
+    final finished = run.sim.state == RunState.finished;
+    crowd.tick(
+      run.runner.position,
+      run.runner.yaw,
+      finished ? RunStand.finished : RunStand.running,
+    );
+    if (finished && !_reported && !widget.watching) {
+      _reported = true;
+      crowd.report(
+        Res(
+          round: crowd.start?.round ?? 0,
+          time: run.sim.elapsedSeconds,
+          height: run.runner.position.y,
+          coins: run.runner.purse['coin'],
+          name: widget.player.name,
+        ),
+      );
+    }
+    final avatars = _avatars;
+    if (avatars == null) return;
+    avatars.frame();
+    _labels = avatars.labels(_eye, _view);
+    _labelsMoved.value++;
+  }
+
+  /// This player's place in the room's table, or null alone.
+  String? _place() {
+    final rows = widget.crowd?.table();
+    if (rows == null) return null;
+    final at = rows.indexWhere((RoomRow row) => row.me);
+    return at < 0 ? null : 'место ${at + 1} из ${rows.length}';
+  }
+
   /// R starts the run again; everything else is the keyboard's.
   KeyEventResult _onKey(KeyEvent event) {
     if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.keyR) {
@@ -325,12 +445,14 @@ class _GameScreenState extends State<GameScreen> {
     _status.dispose();
     _hud.dispose();
     _finish.dispose();
+    _labelsMoved.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     _juice.readMotion(context);
+    _view = MediaQuery.sizeOf(context);
     final upright =
         _touch && MediaQuery.orientationOf(context) == Orientation.portrait;
     return Scaffold(
@@ -368,6 +490,37 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ),
           ),
+          if (widget.crowd case final Crowd crowd) ...<Widget>[
+            IgnorePointer(
+              child: CustomPaint(
+                painter: NamesPainter(() => _labels, repaint: _labelsMoved),
+              ),
+            ),
+            RoomBadge(crowd: crowd),
+            if (crowd.host)
+              HostPanel(crowd: crowd)
+            else
+              Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: RoomTable(crowd: crowd),
+                ),
+              ),
+            if (widget.startsAt case final int at when !widget.watching)
+              Countdown(startsAt: at),
+            if (widget.watching)
+              const Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'Раунд уже идёт: вы смотрите, играете со следующего старта',
+                    style: TextStyle(color: Color(0xFFF2E9D0), fontSize: 18),
+                  ),
+                ),
+              ),
+          ],
           ValueListenableBuilder<RunStatus<StagedLevel>>(
             valueListenable: _status,
             builder: (BuildContext context, RunStatus<StagedLevel> status, _) =>
@@ -428,6 +581,7 @@ class _GameScreenState extends State<GameScreen> {
                     coins: coins,
                     coinsInLevel: _level?.coins ?? coins,
                     again: () => widget.onRestart?.call(),
+                    place: _place(),
                   ),
                 },
           ),

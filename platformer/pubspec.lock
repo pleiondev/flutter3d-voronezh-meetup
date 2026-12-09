@@ -334,6 +334,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0-rc.4"
+  flutter3d_net:
+    dependency: "direct main"
+    description:
+      name: flutter3d_net
+      sha256: "6e80d06437d264a7176b1ca8b8cad6e45812cbad88facb6ed93955a662be7be2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0-rc.4"
   flutter3d_particles:
     dependency: "direct main"
     description:
@@ -486,7 +494,7 @@ packages:
     source: hosted
     version: "2.2.0"
   http:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: http
       sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
