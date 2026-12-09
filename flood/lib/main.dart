@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter3d_game/flutter3d_game.dart';
 import 'package:flutter3d_game_platformer/flutter3d_game_platformer.dart';
 import 'package:flutter3d_game_ui/theme.dart';
@@ -18,7 +19,7 @@ import 'props.dart';
 /// The level this project opens with.
 const String levelAsset = String.fromEnvironment(
   'level',
-  defaultValue: 'assets/levels/first.json',
+  defaultValue: 'assets/levels/flood.json',
 );
 
 void main() => runApp(const FloodApp());
@@ -37,7 +38,31 @@ class FloodApp extends StatelessWidget {
       DefaultMaterialLocalizations.delegate,
       DefaultWidgetsLocalizations.delegate,
     ],
-    home: const GameScreen(),
+    home: const RestartableGame(),
+  );
+}
+
+/// [GameScreen], started again from nothing whenever it asks: a new key is a
+/// new state, so the level, the runner, the coins and the clock are all new.
+class RestartableGame extends StatefulWidget {
+  /// The game playing [asset], restartable.
+  const RestartableGame({super.key, this.asset = levelAsset});
+
+  /// The level to play.
+  final String asset;
+
+  @override
+  State<RestartableGame> createState() => _RestartableGameState();
+}
+
+class _RestartableGameState extends State<RestartableGame> {
+  int _round = 0;
+
+  @override
+  Widget build(BuildContext context) => GameScreen(
+    key: ValueKey<int>(_round),
+    asset: widget.asset,
+    onRestart: () => setState(() => _round++),
   );
 }
 
@@ -93,10 +118,13 @@ Future<RunStatus<StagedLevel>> openLevel(
 /// The game's one screen.
 class GameScreen extends StatefulWidget {
   /// The screen; it loads [asset] itself.
-  const GameScreen({super.key, this.asset = levelAsset});
+  const GameScreen({super.key, this.asset = levelAsset, this.onRestart});
 
   /// The level to play.
   final String asset;
+
+  /// Called for R: the run starts again from the start.
+  final VoidCallback? onRestart;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -241,6 +269,15 @@ class _GameScreenState extends State<GameScreen> {
     _hud.value = 'coins $coins · $seconds s$state';
   }
 
+  /// R starts the run again; everything else is the keyboard's.
+  KeyEventResult _onKey(KeyEvent event) {
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.keyR) {
+      widget.onRestart?.call();
+      return KeyEventResult.handled;
+    }
+    return _keys.handleKeyEvent(event);
+  }
+
   @override
   void dispose() {
     _keys.close().ignore();
@@ -276,7 +313,7 @@ class _GameScreenState extends State<GameScreen> {
                 registries: <PluginRegistry>[EntityKinds()],
               ),
               autofocus: true,
-              onKeyEvent: _keys.handleKeyEvent,
+              onKeyEvent: _onKey,
               onCreated: (Flutter3dEngine engine) => _created(engine).ignore(),
               view: ViewSettings(
                 placeholder: const Center(child: CircularProgressIndicator()),
