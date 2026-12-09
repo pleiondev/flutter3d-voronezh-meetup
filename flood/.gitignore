@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# What the flutter3d build hook generates: shader bundles and the list of
+# plugins, both written again by every build.
+/flutter3d_generated/
+/lib/plugins.g.dart
