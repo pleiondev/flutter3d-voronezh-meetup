@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -41,10 +41,10 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>ember_keeper</title>
+  <title>Хранитель огня</title>
   <link rel="manifest" href="manifest.json">
 </head>
-<body>
+<body style="margin:0;background:#14161a">
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
@@ -53,6 +53,37 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <!--
+    Before the engine loads: a browser with neither WebGPU nor WebGL2 (with
+    float colour targets) cannot draw the game, so it is told so in words,
+    not with the engine's exception.
+  -->
+  <div id="no-gpu" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:32px;background:#14161a;color:#ffe2a8;font:18px/1.5 system-ui,sans-serif;text-align:center">
+    <div>
+      <p style="font-size:24px;margin:0 0 12px">Игре нужна видеокарта</p>
+      <p style="margin:0">Этот браузер не даёт странице ни WebGPU, ни WebGL2, поэтому 3D не запустится.<br>
+      Откройте игру в свежем Chrome, Edge или Safari или включите в настройках браузера аппаратное ускорение.</p>
+    </div>
+  </div>
+  <script>
+    (async () => {
+      let ok = false;
+      try {
+        ok = !!(navigator.gpu && await navigator.gpu.requestAdapter());
+      } catch (_) {}
+      if (!ok) {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        ok = !!(gl && gl.getExtension('EXT_color_buffer_float'));
+      }
+      if (!ok) {
+        const note = document.getElementById('no-gpu');
+        note.style.display = 'flex';
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'flutter_bootstrap.js';
+      document.body.append(script);
+    })();
+  </script>
 </body>
 </html>

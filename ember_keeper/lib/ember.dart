@@ -59,7 +59,7 @@ final class EmberField extends Component
   static const int most = 20;
 
   /// Секунд между угольками.
-  static const double every = 1.2;
+  static const double every = 2.2;
 
   final InstancedMeshNode batch;
   final List<Ember> embers = <Ember>[];

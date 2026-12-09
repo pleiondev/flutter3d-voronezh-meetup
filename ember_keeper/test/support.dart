@@ -1,4 +1,5 @@
 import 'package:ember_keeper/game.dart';
+import 'package:ember_keeper/tape.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter3d_cpu/testing.dart';
 
@@ -20,4 +21,17 @@ int runSteps(EmberKeeperGame game, int steps) {
     done += game.stepsThisFrame;
   }
   return done;
+}
+
+/// Проигрывает [tape] с её зерна, шаг за шагом, пока партия не кончится или
+/// лента не выйдет на минуту за свой конец.
+Future<EmberKeeperGame> play(Tape tape) async {
+  final game = await openGame(seed: tape.seed);
+  var step = 0;
+  while (game.playing && step < tape.steps + 3600) {
+    final axis = tape.at(step++);
+    game.input.setStickAxis(axis.x, axis.y);
+    runSteps(game, 1);
+  }
+  return game;
 }

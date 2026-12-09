@@ -38,6 +38,7 @@ import 'ember.dart';
 import 'hud.dart';
 import 'island.dart';
 import 'keeper.dart';
+import 'tape.dart';
 import 'wisp.dart';
 
 /// Чем кончилась партия, или что она ещё идёт.
@@ -70,6 +71,12 @@ class EmberKeeperGame extends FlameGame
 
   /// Секунды игры, прошедшие с начала партии: счёт шагов, не часы.
   double elapsed = 0.0;
+
+  /// Шагов партии: по нему тест сверяет, когда она кончилась.
+  int stepCount = 0;
+
+  /// F8 — записать ленту ввода (отладка).
+  final TapeRecorder recorder = TapeRecorder();
 
   Phase phase = Phase.playing;
   bool get playing => phase == Phase.playing;
@@ -185,7 +192,7 @@ class EmberKeeperGame extends FlameGame
   Future<void> onLoad() async {
     await super.onLoad();
     // Закрывает шаг ввода после каждого фиксированного шага.
-    add(inputBridge.stepEnd());
+    addAll(<Component>[inputBridge.stepEnd(), recorder]);
     // На телефоне в браузере стик виден сразу, а не после первого касания.
     if (kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.iOS ||
@@ -404,6 +411,7 @@ class EmberKeeperGame extends FlameGame
       return;
     }
     elapsed += step;
+    stepCount++;
     atmosphere.time = elapsed;
     // Солнце клонится: к ночи тени длиннее, а свет — косой лунный.
     sun.setLocalForward(sunGoes..y = -0.42 + 0.3 * dusk);
@@ -411,6 +419,21 @@ class EmberKeeperGame extends FlameGame
       phase = Phase.won;
     } else if (elapsed >= nightLength) {
       phase = Phase.lost;
+    }
+  }
+
+  /// `--dart-define=EMBER_FLAME_LAYER=true`: камера 3D смотрит в пустое
+  /// небо, и на экране остаётся один слой Flame — для слайда «два слоя».
+  static const bool flameLayerOnly = bool.fromEnvironment('EMBER_FLAME_LAYER');
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (flameLayerOnly && has3d) {
+      camera3d
+        ..setPosition(0.0, 5000.0, 0.0)
+        ..lookAt(Vector3(0.0, 6000.0, 1.0));
+      clearColor = const LinearColor(0.02, 0.02, 0.03);
     }
   }
 
@@ -434,6 +457,7 @@ class EmberKeeperGame extends FlameGame
   void _restart() {
     random = math.Random(seed);
     elapsed = 0.0;
+    stepCount = 0;
     atmosphere.time = 0.0;
     phase = Phase.playing;
     _over = 0.0;
@@ -490,6 +514,9 @@ class EmberKeeperGame extends FlameGame
         (event.logicalKey == LogicalKeyboardKey.escape ||
             event.logicalKey == LogicalKeyboardKey.keyP)) {
       hold();
+    }
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.f8) {
+      recorder.toggle();
     }
     return inputBridge.onGameKeyEvent(event, keysPressed);
   }

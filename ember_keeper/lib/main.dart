@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 
 import 'game.dart';
+import 'pilot.dart';
 
 void main() => runApp(const EmberKeeperApp());
 
@@ -42,6 +43,16 @@ class EmberKeeperScreen extends StatefulWidget {
 class _EmberKeeperScreenState extends State<EmberKeeperScreen> {
   // Одна игра на весь экран: созданная в build, она начиналась бы заново.
   final EmberKeeperGame _game = EmberKeeperGame();
+
+  /// `--dart-define=EMBER_PILOT=5` ведёт хранителя сам: для видео и проверок
+  /// без рук. С тремя он зажигает три жаровни и дожидается ночи.
+  static const int _pilot = int.fromEnvironment('EMBER_PILOT');
+
+  @override
+  void initState() {
+    super.initState();
+    if (_pilot > 0) _game.add(Pilot(braziers: _pilot));
+  }
 
   @override
   void dispose() {
