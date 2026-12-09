@@ -58,6 +58,11 @@ dependencies:
   # The genre: a runner, its jumps, coins, hazards, checkpoints and exits.
   flutter3d_game_platformer: ^1.0.0-rc.4
 
+  # Effects: particles, reactions to the genre's events, the shockwave.
+  flutter3d_particles: ^1.0.0-rc.4
+  flutter3d_game_kit: ^1.0.0-rc.4
+  flutter3d_post: ^1.0.0-rc.4
+
   vector_math: ^2.2.0
 
 dev_dependencies:

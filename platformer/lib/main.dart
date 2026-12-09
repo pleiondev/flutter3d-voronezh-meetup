@@ -13,8 +13,10 @@ import 'package:flutter3d_sim/flutter3d_sim.dart';
 
 import 'camera.dart';
 import 'frog.dart';
+import 'juice.dart';
 import 'looks.dart';
 import 'props.dart';
+import 'scenery.dart';
 
 /// The level this project opens with.
 const String levelAsset = String.fromEnvironment(
@@ -141,6 +143,11 @@ class _GameScreenState extends State<GameScreen> {
   final PlatformerPlugin _platformer = PlatformerPlugin();
   final CameraNode _eye = CameraNode(name: 'eye');
 
+  late final Juice _juice = Juice(
+    runnerAt: () => _level?.run.runner.position ?? Vector3.zero(),
+    landingSpeed: () => _level?.run.runner.landingSpeed ?? 0.0,
+  );
+
   final ValueNotifier<RunStatus<StagedLevel>> _status =
       ValueNotifier<RunStatus<StagedLevel>>(
         const RunLoading<StagedLevel>(asset: levelAsset),
@@ -165,6 +172,7 @@ class _GameScreenState extends State<GameScreen> {
   Offset? _dragged;
 
   Future<void> _created(Flutter3dEngine engine) async {
+    _juice.attach(engine);
     final status = await openLevel(
       engine.device,
       input: _input,
@@ -207,6 +215,11 @@ class _GameScreenState extends State<GameScreen> {
           (LoopContext _) => level.run.sim.cameraYaw = _follow!.yaw,
         )
         ..addSystem('parkour.camera', LoopPhase.camera, _frameCamera)
+        ..addSystem(
+          'parkour.juice',
+          LoopPhase.animate,
+          (LoopContext frame) => _juice.frame(frame.dt, _follow),
+        )
         ..addSystem('parkour.scene', LoopPhase.render, _frameScene)
         ..addSystem('parkour.hud', LoopPhase.ui, _frameHud);
     }
@@ -289,6 +302,7 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _juice.readMotion(context);
     return Scaffold(
       backgroundColor: const Color(0xFF14161A),
       body: Stack(
@@ -309,13 +323,14 @@ class _GameScreenState extends State<GameScreen> {
               camera: _eye,
               loop: LoopSettings(input: _input),
               plugins: PluginSettings(
-                plugins: <Flutter3dPlugin>[_platformer],
+                plugins: <Flutter3dPlugin>[_platformer, ..._juice.plugins],
                 registries: <PluginRegistry>[EntityKinds()],
               ),
               autofocus: true,
               onKeyEvent: _onKey,
               onCreated: (Flutter3dEngine engine) => _created(engine).ignore(),
               view: ViewSettings(
+                settings: scenery,
                 placeholder: const Center(child: CircularProgressIndicator()),
                 errorBuilder: (_, Flutter3dViewFailure failure) => DidNotStart(
                   // What to do, not the exception: a player cannot use it.
