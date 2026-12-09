@@ -1,0 +1,7 @@
+# Each game folder has the .gitignore flutter create wrote for it.
+.DS_Store
+.idea/
+*.iml
+.vscode/
+# tool/site.sh writes the site here.
+/build/

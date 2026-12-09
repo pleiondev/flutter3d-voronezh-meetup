@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$pagetitle$</title>
+<link rel="stylesheet" href="../assets/github-markdown-light.css">
+<link rel="stylesheet" href="../assets/site.css">
+$if(highlighting-css)$
+<style>
+$highlighting-css$
+</style>
+$endif$
+</head>
+<body>
+<nav class="top"><a href="../index.html">← все игры</a> · <a href="index.html">инструкция</a> · <a href="walkthrough.html">разбор кода</a></nav>
+<main class="markdown-body">
+$body$
+</main>
+$if(mermaid)$
+<script src="../assets/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: "default" });</script>
+$endif$
+</body>
+</html>
