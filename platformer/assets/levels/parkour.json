@@ -327,7 +327,7 @@
       ],
       "intensity": 120000,
       "range": 30,
-      "id": "p01e"
+      "id": "p01d"
     },
     {
       "type": "point",
@@ -343,7 +343,7 @@
       ],
       "intensity": 120000,
       "range": 30,
-      "id": "p01f"
+      "id": "p01e"
     },
     {
       "type": "point",
@@ -359,7 +359,66 @@
       ],
       "intensity": 120000,
       "range": 30,
-      "id": "p020"
+      "id": "p01f"
+    },
+    {
+      "type": "spot",
+      "at": [
+        0,
+        6,
+        16
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "color": [
+        1,
+        0.97,
+        0.9
+      ],
+      "intensity": 150000,
+      "range": 14,
+      "castsShadow": true,
+      "id": "p034"
+    },
+    {
+      "type": "point",
+      "at": [
+        -2,
+        1.2,
+        21.5
+      ],
+      "color": [
+        1,
+        0.55,
+        0.25
+      ],
+      "intensity": 40000,
+      "range": 8,
+      "castsShadow": true,
+      "id": "p035"
+    },
+    {
+      "type": "area",
+      "at": [
+        0,
+        5.5,
+        76
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "color": [
+        0.8,
+        0.9,
+        1
+      ],
+      "intensity": 60000,
+      "id": "p036"
     }
   ],
   "entities": [
@@ -488,7 +547,7 @@
           0.4
         ]
       },
-      "id": "p01b"
+      "id": "p01a"
     },
     {
       "type": "lamp",
@@ -505,7 +564,7 @@
           0.4
         ]
       },
-      "id": "p01c"
+      "id": "p01b"
     },
     {
       "type": "lamp",
@@ -522,7 +581,7 @@
           0.4
         ]
       },
-      "id": "p01d"
+      "id": "p01c"
     },
     {
       "type": "collectible",
@@ -534,7 +593,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p021"
+      "id": "p020"
     },
     {
       "type": "collectible",
@@ -546,7 +605,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p022"
+      "id": "p021"
     },
     {
       "type": "collectible",
@@ -558,7 +617,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p023"
+      "id": "p022"
     },
     {
       "type": "collectible",
@@ -570,7 +629,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p024"
+      "id": "p023"
     },
     {
       "type": "collectible",
@@ -582,7 +641,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p025"
+      "id": "p024"
     },
     {
       "type": "collectible",
@@ -594,7 +653,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p026"
+      "id": "p025"
     },
     {
       "type": "collectible",
@@ -606,7 +665,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p027"
+      "id": "p026"
     },
     {
       "type": "collectible",
@@ -618,7 +677,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p028"
+      "id": "p027"
     },
     {
       "type": "collectible",
@@ -630,7 +689,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p029"
+      "id": "p028"
     },
     {
       "type": "collectible",
@@ -642,7 +701,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p02a"
+      "id": "p029"
     },
     {
       "type": "collectible",
@@ -654,7 +713,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p02b"
+      "id": "p02a"
     },
     {
       "type": "collectible",
@@ -666,7 +725,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p02c"
+      "id": "p02b"
     },
     {
       "type": "collectible",
@@ -678,7 +737,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p02d"
+      "id": "p02c"
     },
     {
       "type": "collectible",
@@ -690,7 +749,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p02e"
+      "id": "p02d"
     },
     {
       "type": "collectible",
@@ -702,7 +761,7 @@
       "props": {
         "what": "coin"
       },
-      "id": "p02f"
+      "id": "p02e"
     },
     {
       "type": "collectible",
@@ -714,7 +773,67 @@
       "props": {
         "what": "coin"
       },
+      "id": "p02f"
+    },
+    {
+      "type": "pond",
+      "name": "the pond",
+      "at": [
+        0,
+        -1.5,
+        16
+      ],
+      "props": {
+        "size": [
+          6,
+          1.5,
+          4
+        ],
+        "level": -0.3
+      },
       "id": "p030"
+    },
+    {
+      "type": "campfire",
+      "name": "by the checkpoint",
+      "at": [
+        -2,
+        0,
+        21.5
+      ],
+      "id": "p031"
+    },
+    {
+      "type": "floater",
+      "at": [
+        -1.2,
+        -0.2,
+        15.4
+      ],
+      "props": {
+        "size": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "id": "p032"
+    },
+    {
+      "type": "floater",
+      "at": [
+        1.3,
+        -0.2,
+        16.8
+      ],
+      "props": {
+        "size": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "id": "p033"
     }
   ]
 }

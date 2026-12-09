@@ -66,6 +66,11 @@ dependencies:
   # The room: the relay's party path, in a browser too.
   flutter3d_net: ^1.0.0-rc.4
 
+  # Water, fire and splashes on the physics core, in a browser too.
+  flutter3d_effects: ^1.0.0-rc.4
+  flutter3d_elements: ^1.0.0-rc.4
+  flutter3d_physics_native: ^1.0.0-rc.4
+
   # The name taken on meetup.pleion.dev/join/, asked of the relay's host.
   http: ^1.6.0
 

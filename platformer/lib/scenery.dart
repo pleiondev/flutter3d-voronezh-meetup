@@ -2,7 +2,8 @@
 /// level's sun is, fog that thickens with distance and thins with height,
 /// soft shadows, ambient occlusion in the corners and bloom on what glows;
 /// then light as a film has it: a halo and lens ghosts round the sun,
-/// contact shadows and smoothed edges.
+/// contact shadows and smoothed edges; and for the
+/// water, caustics on the pond's floor.
 library;
 
 import 'package:flutter3d_game/flutter3d_game.dart';
@@ -33,6 +34,11 @@ final RenderSettings scenery = RenderSettings(
   shadows: const ShadowSettings(
     resolution: 2048,
     directionalLightRadius: 0.04,
+    // Lamps are bulbs of 5 cm: their shadows sharpen where they touch.
+    pointLightRadius: 0.05,
+    // Light through water: the ripples drawn as bright lines on the floor.
+    translucentCasters: true,
+    caustics: true,
   ),
   ambientOcclusion: const AmbientOcclusionSettings(
     enabled: true,

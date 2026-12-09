@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter3d_game_platformer/flutter3d_game_platformer.dart';
 import 'package:flutter3d_sim/flutter3d_sim.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:platformer/kinds.dart';
 
 void main() {
   final level = Level.fromJson(
@@ -20,7 +21,7 @@ void main() {
 
   test('the course loads with the genre rules and breaks none', () {
     final issues = LevelValidator(
-      registry: platformerRegistry(),
+      registry: gameRegistry(),
       rules: platformerRules(),
     ).validate(level);
     expect(issues.where((LevelIssue it) => it.isError), isEmpty);
