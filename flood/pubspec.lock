@@ -191,7 +191,7 @@ packages:
     source: hosted
     version: "1.0.0-rc.4"
   flutter3d_cpu:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: flutter3d_cpu
       sha256: a2dba611a9205f809a088593e9a5319d64d0ea0e6cc771c66d10e12f48dd1d39

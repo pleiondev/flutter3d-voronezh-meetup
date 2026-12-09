@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter3d_game/flutter3d_game.dart';
+import 'package:flutter3d_app/flutter3d_app.dart' show defaultStorage;
 import 'package:flutter3d_game_platformer/flutter3d_game_platformer.dart';
 import 'package:flutter3d_sim/flutter3d_sim.dart';
 
@@ -24,6 +25,7 @@ import 'looks.dart';
 import 'props.dart';
 import 'protocol.dart';
 import 'scenery.dart';
+import 'tape.dart';
 
 /// The level this project opens with.
 const String levelAsset = String.fromEnvironment(
@@ -109,6 +111,10 @@ FloodRule floodRuleOf(Level level, {required bool inRoom}) {
     delay: inRoom ? 5.0 : 6.0,
   );
 }
+
+
+/// Whether the next run is taped: T asks for it and starts the run again.
+bool _tapeNextRun = false;
 
 
 /// [GameScreen], started again from nothing whenever it asks: a new key is a
@@ -236,6 +242,7 @@ class _GameScreenState extends State<GameScreen> {
 
   CrowdAvatars? _avatars;
   LevelElements? _elements;
+  TapeRecorder? _recording;
   FloodRule? _flood;
   final FloodWatch _watch = FloodWatch();
   double _water = 0.0;
@@ -312,6 +319,11 @@ class _GameScreenState extends State<GameScreen> {
         }
       }).ignore();
       _flood = floodRuleOf(level.level, inRoom: widget.startsAt != null);
+      if (_tapeNextRun) {
+        _tapeNextRun = false;
+        _recording = TapeRecorder(levelAsset);
+        debugPrint('tape: recording; T again to stop');
+      }
       engine.scene = level.loaded.scene;
       // In a room the run waits for the host's start; a latecomer watches.
       if (widget.startsAt == null) _platformer.simulation = level.run.sim;
@@ -325,6 +337,13 @@ class _GameScreenState extends State<GameScreen> {
       }
       engine.loop
         ..onStepEnd((_) => _drawnAt.push(runner.body.position))
+        ..onStepEnd(
+          (_) => _recording?.step(
+            _input,
+            level.run.sim.cameraYaw,
+            runner.body.position,
+          ),
+        )
         // The camera owns "forward", and the simulation takes it as a number.
         ..addSystem(
           'flood.aim',
@@ -532,7 +551,29 @@ class _GameScreenState extends State<GameScreen> {
       widget.onRestart?.call();
       return KeyEventResult.handled;
     }
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.keyT) {
+      _tapeKey();
+      return KeyEventResult.handled;
+    }
     return _keys.handleKeyEvent(event);
+  }
+
+  /// T: the first press starts this run again with a tape running, the
+  /// second stops it and keeps the tape — printed, and stored as
+  /// tape-flood.json — for test/tapes/.
+  void _tapeKey() {
+    final recording = _recording;
+    if (recording == null) {
+      _tapeNextRun = true;
+      widget.onRestart?.call();
+      return;
+    }
+    _recording = null;
+    final text = recording.tape().encode();
+    const name = 'tape-flood.json';
+    debugPrint('tape: ${recording.length} steps, kept as $name');
+    debugPrint(text);
+    defaultStorage('splash_run').write(name, text).ignore();
   }
 
   /// A drag on the view turns the camera. A finger that started on the
