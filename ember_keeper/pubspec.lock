@@ -399,7 +399,7 @@ packages:
     source: hosted
     version: "1.0.0-rc.4"
   flutter3d_particles:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: flutter3d_particles
       sha256: "6b43988a1782d3649cea832419a9e9b23b8306ecacd7b985269724b47bbe89db"

@@ -9,6 +9,7 @@ import 'package:flutter3d/flutter3d.dart';
 import 'package:flutter3d_game/flutter3d_game.dart'
     show Collider, ColliderKind, CollisionSphere;
 
+import 'brazier.dart';
 import 'ember.dart';
 
 import 'game.dart';
@@ -131,6 +132,8 @@ final class Keeper extends Object3dComponent
     if (other is Ember && carried < hands) {
       carried++;
       game.embers.take(other);
+    } else if (other is Brazier && carried > 0) {
+      carried -= other.feed(carried);
     }
   }
 

@@ -43,6 +43,7 @@ dependencies:
   # Материал воды и дна: LiquidLook и SeabedLook.
   flutter3d_effects: ^1.0.0-rc.4
   flutter3d_game: ^1.0.0-rc.4
+  flutter3d_particles: ^1.0.0-rc.4
 
 dev_dependencies:
   flutter_test:

@@ -31,6 +31,7 @@ import 'package:flutter3d_game/flutter3d_game.dart'
         InputState,
         WorldTiming;
 
+import 'brazier.dart';
 import 'ember.dart';
 import 'hud.dart';
 import 'island.dart';
@@ -65,7 +66,13 @@ class EmberKeeperGame extends FlameGame
   double elapsed = 0.0;
 
   /// Сколько жаровен горит.
-  int get litBraziers => 0;
+  int get litBraziers => braziers3d.where((b) => b.lit).length;
+
+  /// Пять жаровен по кругу.
+  final List<Brazier> braziers3d = <Brazier>[];
+
+  /// Огонь и дым всех жаровен.
+  late final Fire fire;
 
   /// Общий мир столкновений моста: датчики хранителя и угольков.
   final CollisionWorld collisionWorld = CollisionWorld();
@@ -190,6 +197,14 @@ class EmberKeeperGame extends FlameGame
       ),
     );
     camera.viewport.add(Hud());
+    fire = Fire(device);
+    for (var i = 0; i < braziers; i++) {
+      final at = Vector2(0.0, -5.6)..rotate(i * 2.0 * math.pi / braziers);
+      final brazier = Brazier(device: device, scene: scene, position: at);
+      colliders.add(collisionWorld.add(brazier.body), brazier);
+      braziers3d.add(brazier);
+    }
+    addAll(<Component>[...braziers3d, fire.flames, fire.soot]);
     // Камера едет за хранителем, каким его видно между шагами, — без рывков.
     chase = FlameChaseCamera(
       camera: camera3d,
@@ -239,6 +254,23 @@ class EmberKeeperGame extends FlameGame
     ),
     bloom: const BloomSettings(intensity: 0.12),
   );
+
+  @override
+  void onRenderer3d(Renderer renderer) => fire.drawWith(renderer);
+
+  /// Язычки пламени над чашей жаровни в [at].
+  void burn(Vector2 at) => fire.flames.burstAt(Fire.flame, at, elevation: 1.0);
+
+  /// Клуб дыма над жаровней в [at].
+  void smoke(Vector2 at) => fire.soot.burstAt(Fire.puff, at, elevation: 1.6);
+
+  /// Искра, улетающая из горящей чаши в [at].
+  void cinders(Vector2 at) =>
+      fire.flames.burstAt(Fire.cinder, at, elevation: 1.1);
+
+  /// Сноп искр при розжиге.
+  void sparks(Vector2 at) =>
+      fire.flames.burstAt(Fire.spark, at, elevation: 1.0);
 
   @override
   void fixedUpdate(double step) {
