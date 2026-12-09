@@ -55,6 +55,7 @@ class _EmberKeeperScreenState extends State<EmberKeeperScreen> {
     // показывает джойстик.
     onPointerDown: (PointerDownEvent event) {
       if (event.kind == PointerDeviceKind.touch) _game.showJoystick();
+      _game.again();
     },
     child: Flutter3dFlameWidget(game: _game),
   );

@@ -14,8 +14,10 @@ import 'package:flame_flutter3d/flame_flutter3d.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/painting.dart' show EdgeInsets;
-import 'package:flutter/services.dart' show KeyEvent, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' show Color, KeyEventResult, Paint;
+import 'package:flutter/services.dart'
+    show KeyDownEvent, KeyEvent, LogicalKeyboardKey;
+import 'package:flutter/widgets.dart'
+    show AppLifecycleState, Color, KeyEventResult, Paint;
 import 'package:flutter3d/flutter3d.dart';
 import 'package:flutter3d_game/flutter3d_game.dart'
     show
@@ -36,6 +38,10 @@ import 'ember.dart';
 import 'hud.dart';
 import 'island.dart';
 import 'keeper.dart';
+import 'wisp.dart';
+
+/// Чем кончилась партия, или что она ещё идёт.
+enum Phase { playing, won, lost }
 
 /// Партия на острове: всё, что решает игру, идёт фиксированными шагами
 /// (`HasFixedStep`), так что секунда игры одна и та же при любой частоте
@@ -64,6 +70,26 @@ class EmberKeeperGame extends FlameGame
 
   /// Секунды игры, прошедшие с начала партии: счёт шагов, не часы.
   double elapsed = 0.0;
+
+  Phase phase = Phase.playing;
+  bool get playing => phase == Phase.playing;
+
+  /// Насколько стемнело: от нуля днём до единицы ночью.
+  double get dusk => (elapsed / nightLength).clamp(0.0, 1.0);
+
+  bool _againAsked = false;
+  bool _pausedForFocus = false;
+
+  /// Секунд с конца партии: раньше [againAfter] итог не сбросить.
+  double _over = 0.0;
+  static const double againAfter = 1.5;
+  bool get canAgain => !playing && _over >= againAfter;
+
+  /// Пауза клавишей Esc или P.
+  bool held = false;
+
+  late final WispSwarm wisps;
+  late final AtmosphereComponent atmosphere;
 
   /// Сколько жаровен горит.
   int get litBraziers => braziers3d.where((b) => b.lit).length;
@@ -178,6 +204,9 @@ class EmberKeeperGame extends FlameGame
     );
     sun = LightNode(name: 'sun', intensity: 2.0 * LightNode.legacyUnit)
       ..setLocalForward(sunGoes);
+    // День за 90 секунд игры: время ставят шаги, не часы.
+    atmosphere = AtmosphereComponent(cycle: _day, sun: sun, rate: 0.0);
+    wisps = WispSwarm(device);
     scene
       ..ambientIntensity = 0.6 * LightNode.legacyUnit
       ..add(sun);
@@ -193,10 +222,13 @@ class EmberKeeperGame extends FlameGame
       PhysicsStepComponent(
         dynamics: Dynamics(world: collisionWorld),
         world: collisionWorld,
-        afterStep: keeper.placeSensor,
+        afterStep: () {
+          keeper.placeSensor();
+          wisps.placeBodies();
+        },
       ),
     );
-    camera.viewport.add(Hud());
+    camera.viewport.addAll(<Component>[Hud(), Hint(), ResultBanner()]);
     fire = Fire(device);
     for (var i = 0; i < braziers; i++) {
       final at = Vector2(0.0, -5.6)..rotate(i * 2.0 * math.pi / braziers);
@@ -213,7 +245,13 @@ class EmberKeeperGame extends FlameGame
       lookOffset: Vector3(0.0, 0.5, -3.0),
       stiffness: 3.0,
     )..update(0.0);
-    addAll(<Component>[keeper, embers, FlameChaseCameraComponent(chase)]);
+    addAll(<Component>[
+      atmosphere,
+      keeper,
+      embers,
+      wisps,
+      FlameChaseCameraComponent(chase),
+    ]);
   }
 
   /// Куда идёт солнечный свет: солнце невысоко за островом, светит к
@@ -239,6 +277,8 @@ class EmberKeeperGame extends FlameGame
       horizon: fog3d.resolvedColor.scaled(_skyDim),
       nadir: fog3d.resolvedColor.scaled(_skyDim),
       directionToSun: -sunGoes.normalized(),
+      // Ореол солнца у горизонта гаснет к ночи, иначе небо над морем светлое.
+      glowStrength: 0.3 * (1.0 - dusk),
     ),
     shadows: const ShadowSettings(
       directionalLightRadius: 0.02,
@@ -252,7 +292,24 @@ class EmberKeeperGame extends FlameGame
       method: AmbientOcclusionMethod.gtao,
       radius: 0.5,
     ),
-    bloom: const BloomSettings(intensity: 0.12),
+    // Ночью у ярких огней — гало и блик объектива, а воздух светится:
+    // объёмный туман ловит свет жаровен, огоньков и луны.
+    bloom: BloomSettings(
+      intensity: 0.12,
+      halation: 1.0,
+      lensFlare: LensFlareSettings(
+        enabled: dusk > 0.4,
+        intensity: 0.12 * dusk,
+        ghosts: 3,
+        halo: 0.15,
+      ),
+    ),
+    volumetricFog: VolumetricFogSettings(
+      enabled: dusk > 0.3,
+      density: 0.012 * dusk,
+      anisotropy: 0.5,
+      distance: 50.0,
+    ),
   );
 
   @override
@@ -272,9 +329,135 @@ class EmberKeeperGame extends FlameGame
   void sparks(Vector2 at) =>
       fire.flames.burstAt(Fire.spark, at, elevation: 1.0);
 
+  /// Хвост огонька.
+  void trail(Vector2 at) => fire.flames.burstAt(wispTrail, at, elevation: 1.1);
+
+  static final AtmosphereCycle _day = AtmosphereCycle(<AtmosphereKey>[
+    AtmosphereKey(
+      time: 0.0,
+      atmosphere: _air(
+        const LinearColor(0.26, 0.52, 0.88),
+        haze: const LinearColor(0.7, 0.78, 0.88),
+        sun: 2.0,
+        ambient: 0.6,
+      ),
+    ),
+    AtmosphereKey(
+      time: 45.0,
+      atmosphere: _air(
+        const LinearColor(0.24, 0.36, 0.6),
+        haze: const LinearColor(0.62, 0.64, 0.7),
+        sun: 1.3,
+        ambient: 0.4,
+      ),
+    ),
+    AtmosphereKey(
+      time: 70.0,
+      atmosphere: _air(
+        const LinearColor(0.2, 0.12, 0.2),
+        haze: const LinearColor(0.62, 0.34, 0.26),
+        sun: 0.45,
+        ambient: 0.18,
+        light: const LinearColor(1.0, 0.5, 0.25),
+      ),
+    ),
+    for (final time in <double>[nightLength, 199.0])
+      AtmosphereKey(
+        time: time,
+        atmosphere: _air(
+          const LinearColor(0.004, 0.008, 0.025),
+          haze: const LinearColor(0.02, 0.035, 0.07),
+          sun: 0.1,
+          ambient: 0.06,
+          light: const LinearColor(0.55, 0.7, 1.0),
+        ),
+      ),
+  ], period: 200.0);
+
+  /// Воздух одного часа: небо в зените, дымка у горизонта (она же туман),
+  /// солнце (ночью — луна) и рассеянный свет.
+  static Atmosphere _air(
+    LinearColor sky, {
+    required LinearColor haze,
+    required double sun,
+    required double ambient,
+    LinearColor light = const LinearColor(1.0, 0.97, 0.9),
+  }) => Atmosphere(
+    sky: sky,
+    fogColor: haze,
+    fogDensity: 0.003,
+    fogHeightFalloff: 0.08,
+    sunColor: light,
+    sunIntensity: sun * LightNode.legacyUnit,
+    ambientColor: const LinearColor(0.6, 0.7, 1.0),
+    ambientIntensity: ambient * LightNode.legacyUnit,
+  );
+
   @override
   void fixedUpdate(double step) {
+    if (_againAsked) {
+      _againAsked = false;
+      _restart();
+    }
+    if (!playing) {
+      _over += step;
+      return;
+    }
     elapsed += step;
+    atmosphere.time = elapsed;
+    // Солнце клонится: к ночи тени длиннее, а свет — косой лунный.
+    sun.setLocalForward(sunGoes..y = -0.42 + 0.3 * dusk);
+    if (litBraziers == braziers) {
+      phase = Phase.won;
+    } else if (elapsed >= nightLength) {
+      phase = Phase.lost;
+    }
+  }
+
+  /// Пробел или касание после конца: новая партия с того же зерна.
+  /// Ждёт [againAfter]: случайное касание не сотрёт итог, его успеют прочесть.
+  void again() {
+    if (canAgain) _againAsked = true;
+  }
+
+  /// Esc или P: пауза и обратно. Встаёт движок, когда надпись «Пауза» уже
+  /// выставлена ([ResultBanner]).
+  void hold() {
+    if (held) {
+      held = false;
+      resumeEngine();
+    } else if (playing) {
+      held = true;
+    }
+  }
+
+  void _restart() {
+    random = math.Random(seed);
+    elapsed = 0.0;
+    atmosphere.time = 0.0;
+    phase = Phase.playing;
+    _over = 0.0;
+    keeper.reset();
+    embers.clear();
+    wisps.clear();
+    for (final brazier in braziers3d) {
+      brazier.reset();
+    }
+    fire.flames.system.clear();
+    fire.soot.system.clear();
+  }
+
+  /// Окно или вкладка без фокуса — игра стоит, а с ней и таймер ночи.
+  @override
+  void lifecycleStateChange(AppLifecycleState state) {
+    super.lifecycleStateChange(state);
+    if (state == AppLifecycleState.resumed) {
+      if (_pausedForFocus) resumeEngine();
+      _pausedForFocus = false;
+    } else if (!paused) {
+      pauseEngine();
+      _pausedForFocus = true;
+    }
   }
 
   /// Ставит джойстик Flame в левый нижний угол: на телефоне клавиш нет.
@@ -299,5 +482,15 @@ class EmberKeeperGame extends FlameGame
   KeyEventResult onKeyEvent(
     KeyEvent event,
     Set<LogicalKeyboardKey> keysPressed,
-  ) => inputBridge.onGameKeyEvent(event, keysPressed);
+  ) {
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.space) {
+      again();
+    }
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.escape ||
+            event.logicalKey == LogicalKeyboardKey.keyP)) {
+      hold();
+    }
+    return inputBridge.onGameKeyEvent(event, keysPressed);
+  }
 }

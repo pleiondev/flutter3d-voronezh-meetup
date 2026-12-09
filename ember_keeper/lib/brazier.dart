@@ -149,6 +149,17 @@ final class Brazier extends Object3dComponent
     return taken;
   }
 
+  /// Снова холодная: новая партия.
+  void reset() {
+    fed = 0;
+    _steps = 0;
+    light.intensity = 0.0;
+    coals.emissive = LinearColor.black;
+    tint = LinearColor.white;
+    scale.setValues(1.0, 1.0);
+    children.whereType<Effect>().toList().forEach(remove);
+  }
+
   /// Розжиг: эффекты Flame на трёхмерной жаровне.
   void ignite() {
     addAll(<Component>[

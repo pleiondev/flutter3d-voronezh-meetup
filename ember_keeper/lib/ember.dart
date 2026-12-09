@@ -67,6 +67,7 @@ final class EmberField extends Component
 
   @override
   void fixedUpdate(double step) {
+    if (!game.playing) return;
     _untilNext -= step;
     if (_untilNext > 0.0 || embers.length >= most) return;
     _untilNext = every;
@@ -96,6 +97,12 @@ final class EmberField extends Component
     embers.add(ember);
     add(ember);
     return ember;
+  }
+
+  /// Убирает все угольки: новая партия.
+  void clear() {
+    List<Ember>.of(embers).forEach(take);
+    _untilNext = 0.0;
   }
 
   /// Забирает [ember] с земли. Из обработчика столкновения: тело уходит из

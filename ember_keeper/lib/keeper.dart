@@ -29,7 +29,9 @@ final class Keeper extends Object3dComponent
         node: SceneNode(name: 'keeper'),
         plane: EmberKeeperGame.plane,
         direction: SyncDirection.flameToScene,
-      );
+      ) {
+    node.add(lantern);
+  }
 
   final GraphicsDevice device;
 
@@ -137,11 +139,29 @@ final class Keeper extends Object3dComponent
     }
   }
 
+  /// Фонарь: разгорается, пока темнеет.
+  final LightNode lantern = LightNode(
+    type: LightType.point,
+    color: const LinearColor(1.0, 0.8, 0.55),
+    intensity: 0.0,
+    range: 5.0,
+    name: 'lantern',
+  )..setPosition(0.0, 2.2, 0.0);
+
+  /// В центр острова, с пустыми руками: новая партия.
+  void reset() {
+    position.setZero();
+    _before.setZero();
+    carried = 0;
+    heading = 0.0;
+  }
+
   /// Куда хранитель смотрит, в радианах вокруг вертикали.
   double heading = 0.0;
 
   @override
   void fixedUpdate(double step) {
+    if (!game.playing) return;
     final axis = game.input.moveAxis;
     // Вперёд — вверх по экрану, а это минус y Flame.
     final move = Vector2(axis.x, -axis.y)..scale(speed * step);
@@ -153,6 +173,7 @@ final class Keeper extends Object3dComponent
   @override
   void update(double dt) {
     super.update(dt);
+    lantern.intensity = 2.5 * LightNode.legacyUnit * game.dusk;
     final a = game.alpha;
     shown.position.setValues(
       (_before.x - position.x) * (1.0 - a),
