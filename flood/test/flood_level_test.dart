@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter3d_game_platformer/flutter3d_game_platformer.dart';
 import 'package:flutter3d_sim/flutter3d_sim.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flood/game.dart' show floodRuleOf;
 import 'package:flood/kinds.dart';
 
 void main() {
@@ -41,5 +42,12 @@ void main() {
     final exit = of(EntityTypes.exit).single;
     expect(exit.position.y - spawn.position.y, greaterThan(30.0));
     expect(of(PlatformerEntities.collectible).length, greaterThanOrEqualTo(8));
+  });
+
+  test('the water stops under the exit', () {
+    final rule = floodRuleOf(level, inRoom: false);
+    final exit = of(EntityTypes.exit).single;
+    expect(rule.top, lessThan(exit.position.y));
+    expect(rule.top, greaterThan(30.0));
   });
 }

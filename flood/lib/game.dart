@@ -4,6 +4,8 @@
 library;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter3d_game/flutter3d_game.dart';
@@ -14,6 +16,7 @@ import 'camera.dart';
 import 'controls.dart';
 import 'crowd.dart';
 import 'elements.dart';
+import 'flood.dart';
 import 'frog.dart';
 import 'juice.dart';
 import 'kinds.dart';
@@ -87,6 +90,26 @@ Future<RunStatus<StagedLevel>> openLevel(
     return RunFailed<StagedLevel>(asset, error);
   }
 }
+
+/// The flood of [level]: the water stands at the tower's floor and stops
+/// just under the exit. Alone it starts six seconds into the run, time to
+/// look round and find the stair; in a room, five after the host's start.
+FloodRule floodRuleOf(Level level, {required bool inRoom}) {
+  final exit = level.entities.firstWhere(
+    (EntityDef it) => it.type == EntityTypes.exit,
+  );
+  final size = exit.vector('size') ?? Vector3.all(3.0);
+  final exitFloor = exit.position.y - size.y / 2;
+  return FloodRule(
+    base: 0.2,
+    top: exitFloor - 0.4,
+    // Faster than the 0.35 first planned: the tower is climbed in under
+    // thirty seconds, and the water has to be felt on the way up.
+    risePerSecond: 0.5,
+    delay: inRoom ? 5.0 : 6.0,
+  );
+}
+
 
 /// [GameScreen], started again from nothing whenever it asks: a new key is a
 /// new state, so the level, the runner, the coins and the clock are all new.
@@ -213,6 +236,12 @@ class _GameScreenState extends State<GameScreen> {
 
   CrowdAvatars? _avatars;
   LevelElements? _elements;
+  FloodRule? _flood;
+  final FloodWatch _watch = FloodWatch();
+  double _water = 0.0;
+  double _orbit = 0.0;
+  bool _drowned = false;
+  final ValueNotifier<String?> _drownedSays = ValueNotifier<String?>(null);
   Size _view = Size.zero;
   List<({String name, Offset at})> _labels = const <({String name, Offset at})>[];
   final ValueNotifier<int> _labelsMoved = ValueNotifier<int>(0);
@@ -282,6 +311,7 @@ class _GameScreenState extends State<GameScreen> {
           it.dispose();
         }
       }).ignore();
+      _flood = floodRuleOf(level.level, inRoom: widget.startsAt != null);
       engine.scene = level.loaded.scene;
       // In a room the run waits for the host's start; a latecomer watches.
       if (widget.startsAt == null) _platformer.simulation = level.run.sim;
@@ -316,6 +346,7 @@ class _GameScreenState extends State<GameScreen> {
             _view.isEmpty ? 16 / 9 : _view.width / _view.height,
           ),
         )
+        ..addSystem('flood.flood', LoopPhase.animate, _frameFlood)
         ..addSystem('flood.scene', LoopPhase.render, _frameScene)
         ..addSystem('flood.hud', LoopPhase.ui, _frameHud)
         ..addSystem('flood.crowd', LoopPhase.ui, _frameCrowd);
@@ -328,6 +359,18 @@ class _GameScreenState extends State<GameScreen> {
     final camera = _follow;
     final node = _runnerNode;
     if (level == null || camera == null || node == null) return;
+    if (_drowned) {
+      // Out: the camera circles the tower above the water.
+      _orbit += frame.dt * 0.3;
+      _eye
+        ..setPosition(
+          math.sin(_orbit) * 4.0,
+          _water + 7.0,
+          math.cos(_orbit) * 4.0,
+        )
+        ..lookAt(Vector3(0.0, _water + 2.0, 0.0));
+      return;
+    }
     final runner = level.run.runner;
 
     camera.look(_dragLook);
@@ -365,6 +408,51 @@ class _GameScreenState extends State<GameScreen> {
       ..lookAt(camera.target);
   }
 
+  /// The flood, once a frame: the water where the rule says for this moment
+  /// of the round, the fires under it out, and the runner out after a second
+  /// and a half with the head under.
+  void _frameFlood(LoopContext frame) {
+    final rule = _flood;
+    final level = _level;
+    if (rule == null || level == null) return;
+    final startsAt = widget.startsAt;
+    final seconds = startsAt == null
+        ? level.run.sim.elapsedSeconds
+        : (DateTime.now().millisecondsSinceEpoch - startsAt) / 1000.0;
+    _water = rule.levelAt(seconds);
+    final elements = _elements;
+    if (elements != null) {
+      elements.setLevel(_water);
+      for (final (i, fire) in elements.fires.indexed) {
+        if (elements.burning(i) && _water > fire.y) elements.putOut(i);
+      }
+    }
+    final run = level.run;
+    if (_drowned || widget.watching || run.sim.state == RunState.finished) {
+      return;
+    }
+    if (startsAt != null && !_started) return;
+    final body = run.runner.body;
+    final y = body.position.y;
+    final half = body.halfExtents.y;
+    if (!_watch.watch(feet: y - half, head: y + half, water: _water, dt: frame.dt)) {
+      return;
+    }
+    _drowned = true;
+    _platformer.simulation = null;
+    final height = _watch.highest.toStringAsFixed(1);
+    _drownedSays.value = 'Вы утонули на высоте $height м';
+    widget.crowd?.report(
+      Res(
+        round: widget.crowd?.start?.round ?? 0,
+        height: _watch.highest,
+        coins: run.runner.purse['coin'],
+        out: true,
+        name: widget.player.name,
+      ),
+    );
+  }
+
   void _frameScene(LoopContext frame) {
     _elapsed += frame.dt;
     _level?.fixtures.sync(_elapsed);
@@ -376,7 +464,11 @@ class _GameScreenState extends State<GameScreen> {
     final coins = run.runner.purse['coin'];
     final seconds = run.sim.elapsedSeconds;
     final time = seconds.toStringAsFixed(1);
-    _hud.value = 'монеты $coins из ${_level?.coins ?? 0} · $time с';
+    _hud.value = _flood == null
+        ? 'монеты $coins из ${_level?.coins ?? 0} · $time с'
+        // From the feet, as the card at the end counts it.
+        : 'высота ${(run.runner.position.y - run.runner.body.halfExtents.y).toStringAsFixed(1)} м · '
+              'вода ${_water.toStringAsFixed(1)} м · $time с';
     if (run.sim.state == RunState.finished && _finish.value == null) {
       _finish.value = (seconds: seconds, coins: coins);
     }
@@ -401,7 +493,11 @@ class _GameScreenState extends State<GameScreen> {
     crowd.tick(
       run.runner.position,
       run.runner.yaw,
-      finished ? RunStand.finished : RunStand.running,
+      _drowned
+          ? RunStand.out
+          : finished
+          ? RunStand.finished
+          : RunStand.running,
     );
     if (finished && !_reported && !widget.watching) {
       _reported = true;
@@ -473,6 +569,7 @@ class _GameScreenState extends State<GameScreen> {
     _hud.dispose();
     _finish.dispose();
     _labelsMoved.dispose();
+    _drownedSays.dispose();
     super.dispose();
   }
 
@@ -611,6 +708,20 @@ class _GameScreenState extends State<GameScreen> {
                     place: _place(),
                   ),
                 },
+          ),
+          ValueListenableBuilder<String?>(
+            valueListenable: _drownedSays,
+            builder: (_, String? says, _) => switch (says) {
+              null => const SizedBox.shrink(),
+              final String says => FinishCard(
+                title: says,
+                seconds: _level?.run.sim.elapsedSeconds ?? 0.0,
+                coins: _level?.run.runner.purse['coin'] ?? 0,
+                coinsInLevel: _level?.coins ?? 0,
+                again: () => widget.onRestart?.call(),
+                place: _place(),
+              ),
+            },
           ),
           if (upright) const RotateHint(),
         ],

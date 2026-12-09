@@ -51,7 +51,7 @@ final class GameWords extends Flutter3dAppLocalizations {
 
 /// How to play, said for a keyboard or, when [touch], for fingers.
 String hintFor({required bool touch}) {
-  const goal = 'Заберитесь на башню по площадкам вдоль стен.';
+  const goal = 'Вода поднимается: лезьте на башню, пока не накрыло.';
   final keys = touch
       ? 'Стик слева — бег, «прыжок» (ещё раз в воздухе — двойной), «рывок».'
       : 'WASD или стрелки — бег, пробел — прыжок (ещё раз в воздухе — '
