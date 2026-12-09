@@ -91,6 +91,9 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+  # One frame drawn in software, for the test that has no GPU.
+  flutter3d_cpu: ^1.0.0-rc.4
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
