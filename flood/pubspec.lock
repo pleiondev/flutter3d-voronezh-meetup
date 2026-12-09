@@ -222,6 +222,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0-rc.4"
+  flutter3d_effects:
+    dependency: "direct main"
+    description:
+      name: flutter3d_effects
+      sha256: "1f1626c18d398afa1c1c36b3ad1d84fffe398af72ef5a307f9fceedc88d712ca"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0-rc.4"
+  flutter3d_elements:
+    dependency: "direct main"
+    description:
+      name: flutter3d_elements
+      sha256: c71484430c057932c9e2462e526e82f9aa82180e7aa614338fbdf4e96058fd64
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0-rc.4"
   flutter3d_fields:
     dependency: transitive
     description:
@@ -355,6 +371,14 @@ packages:
     description:
       name: flutter3d_physics
       sha256: "6012fdc71e886b8002870415f2c3d6f13d9a512e5fdf2940900e2bd8073b0ac3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0-rc.4"
+  flutter3d_physics_native:
+    dependency: "direct main"
+    description:
+      name: flutter3d_physics_native
+      sha256: "90cab39892ada347198567846c7c61c52a85a70690045c91796f7eebda404147"
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0-rc.4"

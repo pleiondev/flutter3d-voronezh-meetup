@@ -13,8 +13,10 @@ import 'package:flutter3d_sim/flutter3d_sim.dart';
 import 'camera.dart';
 import 'controls.dart';
 import 'crowd.dart';
+import 'elements.dart';
 import 'frog.dart';
 import 'juice.dart';
+import 'kinds.dart';
 import 'looks.dart';
 import 'props.dart';
 import 'protocol.dart';
@@ -57,7 +59,7 @@ Future<RunStatus<StagedLevel>> openLevel(
 }) async {
   try {
     final level = await loadDressedLevel(asset);
-    final kinds = platformerRegistry();
+    final kinds = gameRegistry();
     final loaded = await LevelLoader().build(
       level,
       device: device,
@@ -210,6 +212,7 @@ class _GameScreenState extends State<GameScreen> {
   late bool _touch = touchFirst();
 
   CrowdAvatars? _avatars;
+  LevelElements? _elements;
   Size _view = Size.zero;
   List<({String name, Offset at})> _labels = const <({String name, Offset at})>[];
   final ValueNotifier<int> _labelsMoved = ValueNotifier<int>(0);
@@ -265,6 +268,20 @@ class _GameScreenState extends State<GameScreen> {
       _steady = SteadyReach(level.loaded.collision);
       _level = level;
 
+      LevelElements.open(
+        engine,
+        level.level,
+        level.loaded.scene,
+        runner: runner,
+        particles: _juice.particles,
+        phone: _touch,
+      ).then((LevelElements it) {
+        if (mounted) {
+          _elements = it;
+        } else {
+          it.dispose();
+        }
+      }).ignore();
       engine.scene = level.loaded.scene;
       // In a room the run waits for the host's start; a latecomer watches.
       if (widget.startsAt == null) _platformer.simulation = level.run.sim;
@@ -289,6 +306,15 @@ class _GameScreenState extends State<GameScreen> {
           'flood.juice',
           LoopPhase.animate,
           (LoopContext frame) => _juice.frame(frame.dt, _follow),
+        )
+        ..addSystem(
+          'flood.elements',
+          LoopPhase.animate,
+          (LoopContext frame) => _elements?.update(
+            frame.dt,
+            _eye,
+            _view.isEmpty ? 16 / 9 : _view.width / _view.height,
+          ),
         )
         ..addSystem('flood.scene', LoopPhase.render, _frameScene)
         ..addSystem('flood.hud', LoopPhase.ui, _frameHud)
@@ -442,6 +468,7 @@ class _GameScreenState extends State<GameScreen> {
   void dispose() {
     _keys.close().ignore();
     _level?.fixtures.dispose();
+    _elements?.dispose();
     _status.dispose();
     _hud.dispose();
     _finish.dispose();

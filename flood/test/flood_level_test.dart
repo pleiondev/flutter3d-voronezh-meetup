@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter3d_game_platformer/flutter3d_game_platformer.dart';
 import 'package:flutter3d_sim/flutter3d_sim.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flood/kinds.dart';
 
 void main() {
   final level = Level.fromJson(
@@ -20,10 +21,19 @@ void main() {
 
   test('the tower loads with the genre rules and breaks none', () {
     final issues = LevelValidator(
-      registry: platformerRegistry(),
+      registry: gameRegistry(),
       rules: platformerRules(),
     ).validate(level);
     expect(issues.where((LevelIssue it) => it.isError), isEmpty);
+  });
+
+  test('three fires at three heights, crates, and water in the shaft', () {
+    final heights = of(ElementEntities.campfire)
+        .map((EntityDef it) => it.position.y)
+        .toSet();
+    expect(heights.length, greaterThanOrEqualTo(3));
+    expect(of(ElementEntities.floater), isNotEmpty);
+    expect(of(ElementEntities.pond), hasLength(1));
   });
 
   test('one start at the foot, the way out at the top', () {
