@@ -1,122 +1,164 @@
+/// «Лови шары»: игра Flame, нарисованная flutter3d. Flame сверху,
+/// flutter3d снизу, один игровой цикл на двоих.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flame/components.dart';
+import 'package:flame/events.dart' show KeyboardEvents;
+import 'package:flame/game.dart';
+import 'package:flame_flutter3d/flame_flutter3d.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter3d/flutter3d.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'looks.dart';
+
+void main() => runApp(const ArcadeApp());
+
+class ArcadeApp extends StatelessWidget {
+  const ArcadeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => const MaterialApp(
+    title: 'ember_keeper',
+    debugShowCheckedModeBanner: false,
+    home: ArcadeScreen(),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class ArcadeScreen extends StatefulWidget {
+  const ArcadeScreen({super.key});
 
-  // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+  State<ArcadeScreen> createState() => _ArcadeScreenState();
+}
+
+class _ArcadeScreenState extends State<ArcadeScreen> {
+  // Одна игра на весь экран: созданная в build, она начиналась бы заново.
+  final ArcadeGame _game = ArcadeGame();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    // Listener ничего не отнимает у Flame: тот сверху и слышит каждый палец.
+    body: Listener(
+      onPointerDown: (PointerDownEvent e) => _game.aimAt(e.localPosition),
+      onPointerMove: (PointerMoveEvent e) => _game.aimAt(e.localPosition),
+      child: Flutter3dFlameWidget(game: _game),
+    ),
+  );
+}
+
+/// Игра. Мир у неё свой: [onOpen3d] строит его на устройстве виджета,
+/// а [update] Flame его играет.
+class ArcadeGame extends FlameGame with HasFlutter3d, KeyboardEvents {
+  /// [seed] решает, где падают шары: тест видит ту же игру дважды.
+  ArcadeGame({int seed = 1}) : _random = math.Random(seed);
+
+  /// (x, y) Flame — это (x, -y, 0) сцены: задник лицом к камере, в метрах.
+  static final BridgePlane plane = BridgePlane.backdrop();
+
+  /// Где бегает ловец и докуда, в метрах.
+  static const double catcherY = 3.0;
+  static const double halfWidth = 4.0;
+
+  late final Object3dComponent _catcher;
+  final TextComponent hud = TextComponent(
+    text: 'Catch the orbs',
+    position: Vector2(16.0, 16.0),
+  );
+  int score = 0;
+  int missed = 0;
+
+  /// -1, 0 или 1 от стрелок.
+  double _steer = 0.0;
+
+  final math.Random _random;
+  late final OrbLook _orbLook;
+  final List<Object3dComponent> orbs = <Object3dComponent>[];
+  double _untilNext = 0.0;
+
+  /// Куда палец или мышь просили ловца, в метрах.
+  double? _aim;
+
+  @override
+  CameraNode createCamera3d() => CameraNode(name: 'eye')
+    ..setPosition(0.0, 0.0, 10.0)
+    ..lookAt(Vector3.zero());
+
+  @override
+  void onOpen3d() {
+    clearColor = LinearColor.fromSrgb(0.04, 0.05, 0.09);
+    scene.add(arcadeLight());
+    // Компонент Flame, нарисованный в 3D: Flame двигает, мост переносит в сцену.
+    _catcher = Object3dComponent(
+      node: catcherNode(device),
+      scene: scene,
+      plane: plane,
+      direction: SyncDirection.flameToScene,
+      position: Vector2(0.0, catcherY),
     );
+    addAll(<Component>[_catcher, hud]);
+    _orbLook = OrbLook(device);
   }
-}
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  /// Ловец идёт под точку [screen] холста игры.
+  void aimAt(Offset screen) {
+    if (!has3d) return;
+    _aim = projector.onPlane(Vector2(screen.dx, screen.dy), plane)?.x;
   }
 
   @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
-    );
+  void update(double dt) {
+    if (has3d && isLoaded) _play(dt);
+    super.update(dt);
+  }
+
+  void _play(double dt) {
+    final x = _catcher.position.x;
+    final want = _aim ?? x + _steer;
+    final step = (want - x).clamp(-8.0 * dt, 8.0 * dt);
+    _catcher.position.x = (x + step).clamp(-halfWidth, halfWidth);
+
+    _untilNext -= dt;
+    if (_untilNext <= 0.0) {
+      _untilNext = 0.9;
+      final orb = Object3dComponent(
+        node: _orbLook.node(),
+        scene: scene,
+        plane: plane,
+        direction: SyncDirection.flameToScene,
+        position: Vector2((_random.nextDouble() * 2.0 - 1.0) * 3.5, -4.5),
+      );
+      orbs.add(orb);
+      add(orb);
+    }
+    // Чем больше счёт, тем быстрее падают.
+    final fall = (3.0 + 0.1 * score) * dt;
+    for (final orb in List<Object3dComponent>.of(orbs)) {
+      orb.position.y += fall;
+      final caught =
+          (orb.position.y - catcherY).abs() <= 0.3 &&
+          (orb.position.x - _catcher.position.x).abs() < 1.0;
+      if (caught) score++;
+      if (caught || orb.position.y > catcherY + 1.5) {
+        if (!caught) missed++;
+        orbs.remove(orb);
+        orb.removeFromParent();
+      }
+    }
+    hud.text = 'Score $score    Missed $missed';
+  }
+
+  @override
+  KeyEventResult onKeyEvent(
+    KeyEvent event,
+    Set<LogicalKeyboardKey> keysPressed,
+  ) {
+    final left = keysPressed.contains(LogicalKeyboardKey.arrowLeft);
+    final right = keysPressed.contains(LogicalKeyboardKey.arrowRight);
+    _steer = (right ? 1.0 : 0.0) - (left ? 1.0 : 0.0);
+    if (_steer != 0.0) _aim = null;
+    return KeyEventResult.handled;
   }
 }

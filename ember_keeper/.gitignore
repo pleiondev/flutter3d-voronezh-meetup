@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# flutter3d: shaders and models the build hook generates.
+/flutter3d_generated/
