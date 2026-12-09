@@ -1,10 +1,15 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flame/collisions.dart' show CollisionCallbacks;
 import 'package:flame/components.dart';
 import 'package:flame_flutter3d/flame_flutter3d.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter3d/flutter3d.dart';
+import 'package:flutter3d_game/flutter3d_game.dart'
+    show Collider, ColliderKind, CollisionSphere;
+
+import 'ember.dart';
 
 import 'game.dart';
 import 'island.dart';
@@ -13,7 +18,11 @@ import 'island.dart';
 /// сцену (`SyncDirection.flameToScene`), а движение считается в шагах.
 /// Рисуется он моделью со скелетом: бег, пока идёт, и покой, когда стоит.
 final class Keeper extends Object3dComponent
-    with FixedStepUpdate, HasGameReference<EmberKeeperGame>, StepFollower {
+    with
+        FixedStepUpdate,
+        HasGameReference<EmberKeeperGame>,
+        CollisionCallbacks,
+        StepFollower {
   Keeper({required this.device, required super.scene})
     : super(
         node: SceneNode(name: 'keeper'),
@@ -96,6 +105,34 @@ final class Keeper extends Object3dComponent
 
   /// Дальше от центра хранитель не заходит: там берег.
   static const double reach = EmberKeeperGame.islandRadius - 0.6;
+
+  /// Сколько угольков хранитель несёт сразу.
+  static const int hands = 3;
+
+  /// Сколько несёт сейчас.
+  int carried = 0;
+
+  /// Датчик в мире столкновений моста, идёт за хранителем каждый шаг.
+  final Collider sensor = Collider(
+    shape: CollisionSphere(0.6),
+    position: Vector3(0.0, 0.5, 0.0),
+    kind: ColliderKind.trigger,
+  );
+
+  /// Ставит [sensor] туда, где хранитель: между шагом и рассылкой контактов.
+  void placeSensor() => sensor
+    ..moveTo(plane.to3d(position, at: 0.5))
+    ..refreshBounds();
+
+  /// Контакт из мира движка, пришедший как столкновение Flame.
+  @override
+  void onCollisionStart(Set<Vector2> points, PositionComponent other) {
+    super.onCollisionStart(points, other);
+    if (other is Ember && carried < hands) {
+      carried++;
+      game.embers.take(other);
+    }
+  }
 
   /// Куда хранитель смотрит, в радианах вокруг вертикали.
   double heading = 0.0;

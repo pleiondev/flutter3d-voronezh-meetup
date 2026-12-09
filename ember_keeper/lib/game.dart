@@ -23,12 +23,16 @@ import 'package:flutter3d_game/flutter3d_game.dart'
         ActionSet,
         Bindings,
         CatchUp,
+        CollisionWorld,
+        Dynamics,
         EngineLoop,
         GameAction,
         InputSource,
         InputState,
         WorldTiming;
 
+import 'ember.dart';
+import 'hud.dart';
 import 'island.dart';
 import 'keeper.dart';
 
@@ -50,6 +54,26 @@ class EmberKeeperGame extends FlameGame
 
   /// Радиус острова, в метрах.
   static const double islandRadius = 9.0;
+
+  /// Секунд игры до ночи.
+  static const double nightLength = 90.0;
+
+  /// Сколько жаровен на острове.
+  static const int braziers = 5;
+
+  /// Секунды игры, прошедшие с начала партии: счёт шагов, не часы.
+  double elapsed = 0.0;
+
+  /// Сколько жаровен горит.
+  int get litBraziers => 0;
+
+  /// Общий мир столкновений моста: датчики хранителя и угольков.
+  final CollisionWorld collisionWorld = CollisionWorld();
+
+  /// Какой компонент Flame стоит за каким телом.
+  final ColliderRegistry colliders = ColliderRegistry();
+
+  late final EmberField embers;
 
   /// Что читает каждый шаг: клавиши и джойстик пишут сюда.
   final InputState input = InputState();
@@ -152,6 +176,20 @@ class EmberKeeperGame extends FlameGame
       ..add(sun);
     add(Island());
     keeper = Keeper(device: device, scene: scene);
+    embers = EmberField(device);
+    scene.add(embers.batch);
+    // Тела стоят в мире моста; контакты приходят в onCollisionStart.
+    colliders
+      ..add(keeper.sensor, keeper)
+      ..bridge(collider: collisionWorld.add(keeper.sensor), component: keeper);
+    add(
+      PhysicsStepComponent(
+        dynamics: Dynamics(world: collisionWorld),
+        world: collisionWorld,
+        afterStep: keeper.placeSensor,
+      ),
+    );
+    camera.viewport.add(Hud());
     // Камера едет за хранителем, каким его видно между шагами, — без рывков.
     chase = FlameChaseCamera(
       camera: camera3d,
@@ -160,7 +198,7 @@ class EmberKeeperGame extends FlameGame
       lookOffset: Vector3(0.0, 0.5, -3.0),
       stiffness: 3.0,
     )..update(0.0);
-    addAll(<Component>[keeper, FlameChaseCameraComponent(chase)]);
+    addAll(<Component>[keeper, embers, FlameChaseCameraComponent(chase)]);
   }
 
   /// Куда идёт солнечный свет: солнце невысоко за островом, светит к
@@ -201,6 +239,11 @@ class EmberKeeperGame extends FlameGame
     ),
     bloom: const BloomSettings(intensity: 0.12),
   );
+
+  @override
+  void fixedUpdate(double step) {
+    elapsed += step;
+  }
 
   /// Ставит джойстик Flame в левый нижний угол: на телефоне клавиш нет.
   void showJoystick() {
