@@ -36,9 +36,37 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  flutter3d: ^1.0.0-rc.4
+  flutter3d_game: ^1.0.0-rc.4
+  flutter3d_sim: ^1.0.0-rc.4
+
+  # What the genre is written against: a plugin with a manifest,
+  # installed into the view's loop.
+  flutter3d_plugin_api: ^1.0.0-rc.4
+
+  # The widgets over the game: the settings and rebinding screens, touch
+  # controls, the HUD, and the words they say in the player's language.
+  flutter3d_game_ui: ^1.0.0-rc.3
+
+  # The assembly layer under `Flutter3dView`: the backend chooser with its
+  # software fallback, the save file, the gamepad and the pointer capture.
+  flutter3d_app: ^1.0.0-rc.4
+
+  # Sound, placed where the view's camera is.
+  flutter3d_audio: ^1.0.0-rc.4
+
+  # The genre: a runner, its jumps, coins, hazards, checkpoints and exits.
+  flutter3d_game_platformer: ^1.0.0-rc.4
+
+  vector_math: ^2.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+  # The engine's build tool: `dart run flutter3d_build:init` writes
+  # hook/build.dart, and the build then writes lib/plugins.g.dart.
+  flutter3d_build: ^1.0.0-rc.4
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -57,6 +85,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/levels/
+    - assets/models/
+    - flutter3d_generated/
+    - flutter3d_generated/shaders/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
