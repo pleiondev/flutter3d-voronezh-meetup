@@ -1,0 +1,839 @@
+{
+  "format": "f3d.level",
+  "version": 5,
+  "requires": [],
+  "generator": "flutter3d",
+  "name": "Parkour",
+  "editor": {
+    "template": "platformer"
+  },
+  "fogColor": [
+    0.55,
+    0.68,
+    0.85
+  ],
+  "fogDensity": 0.004,
+  "materials": {
+    "grass": {
+      "baseColor": [
+        0.33,
+        0.52,
+        0.28,
+        1
+      ],
+      "roughness": 0.9
+    },
+    "stone": {
+      "baseColor": [
+        0.56,
+        0.54,
+        0.5,
+        1
+      ],
+      "roughness": 0.85
+    },
+    "wood": {
+      "baseColor": [
+        0.5,
+        0.34,
+        0.2,
+        1
+      ],
+      "roughness": 0.8
+    }
+  },
+  "brushes": [
+    {
+      "at": [
+        0,
+        -0.5,
+        5.5
+      ],
+      "size": [
+        6,
+        1,
+        17
+      ],
+      "material": "grass",
+      "id": "p001"
+    },
+    {
+      "at": [
+        -3.25,
+        0.4,
+        5.5
+      ],
+      "size": [
+        0.5,
+        0.8,
+        17
+      ],
+      "material": "wood",
+      "id": "p002"
+    },
+    {
+      "at": [
+        3.25,
+        0.4,
+        5.5
+      ],
+      "size": [
+        0.5,
+        0.8,
+        17
+      ],
+      "material": "wood",
+      "id": "p003"
+    },
+    {
+      "at": [
+        0,
+        -0.5,
+        26
+      ],
+      "size": [
+        6,
+        1,
+        16
+      ],
+      "material": "grass",
+      "id": "p004"
+    },
+    {
+      "at": [
+        -3.25,
+        0.4,
+        26
+      ],
+      "size": [
+        0.5,
+        0.8,
+        16
+      ],
+      "material": "wood",
+      "id": "p005"
+    },
+    {
+      "at": [
+        3.25,
+        0.4,
+        26
+      ],
+      "size": [
+        0.5,
+        0.8,
+        16
+      ],
+      "material": "wood",
+      "id": "p006"
+    },
+    {
+      "at": [
+        0,
+        -0.5,
+        71
+      ],
+      "size": [
+        6,
+        1,
+        22
+      ],
+      "material": "grass",
+      "id": "p007"
+    },
+    {
+      "at": [
+        -3.25,
+        0.4,
+        71
+      ],
+      "size": [
+        0.5,
+        0.8,
+        22
+      ],
+      "material": "wood",
+      "id": "p008"
+    },
+    {
+      "at": [
+        3.25,
+        0.4,
+        71
+      ],
+      "size": [
+        0.5,
+        0.8,
+        22
+      ],
+      "material": "wood",
+      "id": "p009"
+    },
+    {
+      "at": [
+        0,
+        -2,
+        16
+      ],
+      "size": [
+        6,
+        1,
+        4
+      ],
+      "material": "stone",
+      "id": "p00a"
+    },
+    {
+      "at": [
+        -3.25,
+        -0.75,
+        16
+      ],
+      "size": [
+        0.5,
+        1.5,
+        4
+      ],
+      "material": "stone",
+      "id": "p00b"
+    },
+    {
+      "at": [
+        3.25,
+        -0.75,
+        16
+      ],
+      "size": [
+        0.5,
+        1.5,
+        4
+      ],
+      "material": "stone",
+      "id": "p00c"
+    },
+    {
+      "at": [
+        0,
+        1.5,
+        39
+      ],
+      "size": [
+        6,
+        5,
+        10
+      ],
+      "material": "stone",
+      "id": "p00d"
+    },
+    {
+      "at": [
+        0,
+        1.5,
+        47
+      ],
+      "size": [
+        6,
+        5,
+        2
+      ],
+      "material": "stone",
+      "id": "p00e"
+    },
+    {
+      "at": [
+        0,
+        1.5,
+        51
+      ],
+      "size": [
+        6,
+        5,
+        2
+      ],
+      "material": "stone",
+      "id": "p00f"
+    },
+    {
+      "at": [
+        0,
+        1.5,
+        57
+      ],
+      "size": [
+        6,
+        5,
+        6
+      ],
+      "material": "stone",
+      "id": "p010"
+    },
+    {
+      "at": [
+        0,
+        1.2,
+        75
+      ],
+      "size": [
+        6,
+        2.4,
+        6
+      ],
+      "material": "stone",
+      "id": "p011"
+    },
+    {
+      "at": [
+        0,
+        2,
+        82.5
+      ],
+      "size": [
+        6,
+        6,
+        1
+      ],
+      "material": "stone",
+      "id": "p012"
+    }
+  ],
+  "lights": [
+    {
+      "type": "directional",
+      "direction": [
+        -0.35,
+        -0.85,
+        0.4
+      ],
+      "color": [
+        1,
+        0.96,
+        0.88
+      ],
+      "intensity": 15055.5173028,
+      "castsShadow": true,
+      "id": "p013"
+    },
+    {
+      "type": "point",
+      "at": [
+        0,
+        6,
+        10
+      ],
+      "color": [
+        1,
+        0.92,
+        0.78
+      ],
+      "intensity": 120000,
+      "range": 30,
+      "id": "p01d"
+    },
+    {
+      "type": "point",
+      "at": [
+        0,
+        9,
+        45
+      ],
+      "color": [
+        1,
+        0.92,
+        0.78
+      ],
+      "intensity": 120000,
+      "range": 30,
+      "id": "p01e"
+    },
+    {
+      "type": "point",
+      "at": [
+        0,
+        7,
+        72
+      ],
+      "color": [
+        1,
+        0.92,
+        0.78
+      ],
+      "intensity": 120000,
+      "range": 30,
+      "id": "p01f"
+    },
+    {
+      "type": "spot",
+      "at": [
+        0,
+        6,
+        16
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "color": [
+        1,
+        0.97,
+        0.9
+      ],
+      "intensity": 150000,
+      "range": 14,
+      "castsShadow": true,
+      "id": "p034"
+    },
+    {
+      "type": "point",
+      "at": [
+        -2,
+        1.2,
+        21.5
+      ],
+      "color": [
+        1,
+        0.55,
+        0.25
+      ],
+      "intensity": 40000,
+      "range": 8,
+      "castsShadow": true,
+      "id": "p035"
+    },
+    {
+      "type": "area",
+      "at": [
+        0,
+        5.5,
+        76
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "color": [
+        0.8,
+        0.9,
+        1
+      ],
+      "intensity": 60000,
+      "id": "p036"
+    }
+  ],
+  "entities": [
+    {
+      "type": "player_spawn",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "id": "p014"
+    },
+    {
+      "type": "checkpoint",
+      "name": "after the basin",
+      "at": [
+        2.2,
+        1,
+        20
+      ],
+      "props": {
+        "order": 1,
+        "respawn": [
+          0,
+          0,
+          20
+        ],
+        "size": [
+          6,
+          2.5,
+          1.5
+        ]
+      },
+      "id": "p015"
+    },
+    {
+      "type": "hazard",
+      "name": "lava",
+      "at": [
+        0,
+        0.2,
+        26
+      ],
+      "props": {
+        "size": [
+          6,
+          0.4,
+          2
+        ],
+        "instant": true
+      },
+      "id": "p016"
+    },
+    {
+      "type": "spring",
+      "name": "the spring",
+      "at": [
+        0,
+        0.2,
+        31
+      ],
+      "props": {
+        "size": [
+          2,
+          0.4,
+          2
+        ],
+        "speed": 16
+      },
+      "id": "p017"
+    },
+    {
+      "type": "checkpoint",
+      "name": "on the platform",
+      "at": [
+        2.2,
+        5,
+        37
+      ],
+      "props": {
+        "order": 2,
+        "respawn": [
+          0,
+          4,
+          37
+        ],
+        "size": [
+          6,
+          2.5,
+          1.5
+        ]
+      },
+      "id": "p018"
+    },
+    {
+      "type": "exit",
+      "name": "the top",
+      "at": [
+        0,
+        3.9,
+        76
+      ],
+      "yaw": 0,
+      "props": {
+        "size": [
+          5,
+          3,
+          3
+        ]
+      },
+      "id": "p019"
+    },
+    {
+      "type": "lamp",
+      "at": [
+        -2.6,
+        0.8,
+        12
+      ],
+      "yaw": 0,
+      "props": {
+        "size": [
+          0.4,
+          1.6,
+          0.4
+        ]
+      },
+      "id": "p01a"
+    },
+    {
+      "type": "lamp",
+      "at": [
+        -2.6,
+        4.8,
+        35
+      ],
+      "yaw": 0,
+      "props": {
+        "size": [
+          0.4,
+          1.6,
+          0.4
+        ]
+      },
+      "id": "p01b"
+    },
+    {
+      "type": "lamp",
+      "at": [
+        -2.6,
+        3.2,
+        77
+      ],
+      "yaw": 0,
+      "props": {
+        "size": [
+          0.4,
+          1.6,
+          0.4
+        ]
+      },
+      "id": "p01c"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        0.8,
+        4
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p020"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        0.8,
+        6
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p021"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        0.8,
+        8
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p022"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        1.6,
+        16
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p023"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        0.8,
+        21
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p024"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        0.8,
+        23
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p025"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        1.6,
+        26
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p026"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        4.8,
+        39
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p027"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        4.8,
+        41
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p028"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        4.8,
+        43
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p029"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        5.4,
+        45
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p02a"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        5.4,
+        49
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p02b"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        5.4,
+        53
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p02c"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        0.8,
+        64
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p02d"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        0.8,
+        67
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p02e"
+    },
+    {
+      "type": "collectible",
+      "at": [
+        0,
+        3.2,
+        74
+      ],
+      "props": {
+        "what": "coin"
+      },
+      "id": "p02f"
+    },
+    {
+      "type": "pond",
+      "name": "the pond",
+      "at": [
+        0,
+        -1.5,
+        16
+      ],
+      "props": {
+        "size": [
+          6,
+          1.5,
+          4
+        ],
+        "level": -0.3
+      },
+      "id": "p030"
+    },
+    {
+      "type": "campfire",
+      "name": "by the checkpoint",
+      "at": [
+        -2,
+        0,
+        21.5
+      ],
+      "id": "p031"
+    },
+    {
+      "type": "floater",
+      "at": [
+        -1.2,
+        -0.2,
+        15.4
+      ],
+      "props": {
+        "size": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "id": "p032"
+    },
+    {
+      "type": "floater",
+      "at": [
+        1.3,
+        -0.2,
+        16.8
+      ],
+      "props": {
+        "size": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "id": "p033"
+    }
+  ]
+}
